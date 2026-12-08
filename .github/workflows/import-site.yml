@@ -1,0 +1,25 @@
+name: Import birthday wishlist
+on:
+  push:
+    paths:
+      - '.github/workflows/import-site.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Save the verified website
+        shell: bash
+        run: |
+          if [[ -f index.html ]]; then exit 0; fi
+          curl --fail --location --retry 3 'https://drive.usercontent.google.com/download?id=15B8vahvEfk5fERnBFdguP1fNTOx6Kdr8&export=download&confirm=t' --output index.html
+          echo 'bce12d6ed4c414e50920b0fa7ecc760d8966e3fe32647fbbf0563f5b688dd00d  index.html' | sha256sum --check -
+          touch .nojekyll
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html .nojekyll
+          git commit -m 'Publish birthday wishlist with eleven gifts'
+          git push origin HEAD:main
