@@ -1,0 +1,23 @@
+name: Update birthday wishlist
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/update-wishlist.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and save the updated catalogue
+        run: |
+          echo 'bce12d6ed4c414e50920b0fa7ecc760d8966e3fe32647fbbf0563f5b688dd00d  index.html' | sha256sum --check -
+          curl --fail --location --retry 3 'https://drive.usercontent.google.com/download?id=1pgxnX1870n2f8iZ1m5FT4CEODe_C4T6n&export=download&confirm=t' --output index.html
+          echo '4d2f15850450a4dfb91ad645bf829c20e8750f6607f65b294681169bbe64132c  index.html' | sha256sum --check -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Add the priceless birthday shout-out and rename the contact button'
+          git push origin HEAD:main
