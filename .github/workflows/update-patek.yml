@@ -1,0 +1,49 @@
+name: Apply verified Patek wishlist update
+on:
+  push:
+    paths:
+      - '.github/workflows/update-patek.yml'
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply the verified page change
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64, hashlib, json, urllib.request
+          p = Path('index.html')
+          original = p.read_text()
+          target = 'cc2be636f8eb201cf8be5e808a258a31890f446e1fb77a7998cd3eaca7acd1d9'
+          if hashlib.sha256(p.read_bytes()).hexdigest() == target:
+              raise SystemExit(0)
+          assert hashlib.sha256(p.read_bytes()).hexdigest() == '4d2f15850450a4dfb91ad645bf829c20e8750f6607f65b294681169bbe64132c', 'Source changed; review before updating'
+          photo_url = 'https://static.wixstatic.com/media/ed32b1_f6ab02331bdf4bca9566518677f9ae17~mv2.jpeg/v1/fit/w_900,h_900,q_90/ed32b1_f6ab02331bdf4bca9566518677f9ae17~mv2.jpeg'
+          photo = urllib.request.urlopen(photo_url, timeout=30).read()
+          assert hashlib.sha256(photo).hexdigest() == '181ef48a7955a72c89e972372149127ca6c0069c8ca5a3c5cd8cd603b36dcccf', 'Photo differs from verified image'
+          new_photo = '"34":' + json.dumps('data:image/jpeg;base64,' + base64.b64encode(photo).decode()) + ','
+          new_gift = "  {id: 34, title: 'Patek Philippe Nautilus 5711 White Ceramic', price: 150000, category: 'Часы', description: 'Белая керамика · Tiffany Blue · кастом AET Remould'}," + chr(10)
+          anchor = "  {id: 30, title: 'Часы ESQUELETO SANTOS CARTIER', price: 37500, category: 'Часы', description: ''}," + chr(10)
+          source = '<!-- Фото Patek Philippe Nautilus 5711 White Ceramic / AET Remould: https://www.skspeedandtime.com/product-page/patek-philippe-x-aet-remould-nautilus-5711-white-ceramic-tiffany-lefkada-blue -->' + chr(10)
+          assert original.count('<li>Отправь @trialstrip</li>') == 1
+          assert original.count(anchor) == 1
+          assert original.count('<script>const wishlistPhotos = {') == 1
+          s = original.replace('<li>Отправь @trialstrip</li>', '<li>Отправь специалисту по подаркам</li>')
+          s = s.replace('<script>const wishlistPhotos = {', source + '<script>const wishlistPhotos = {' + new_photo)
+          s = s.replace(anchor, anchor + new_gift)
+          restored = s.replace('<li>Отправь специалисту по подаркам</li>', '<li>Отправь @trialstrip</li>').replace(source, '').replace(new_photo, '').replace(new_gift, '')
+          assert restored == original, 'Unexpected unrelated change'
+          assert hashlib.sha256(s.encode()).hexdigest() == target, 'Result differs from locally verified page'
+          p.write_text(s)
+          print('Verified page SHA256:', target)
+          PY
+          git diff --exit-code --quiet -- index.html && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Add Patek Philippe White Ceramic and clarify gift instructions'
+          git push origin HEAD:main
