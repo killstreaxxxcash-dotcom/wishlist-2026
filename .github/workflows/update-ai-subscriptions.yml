@@ -1,0 +1,42 @@
+name: Apply verified AI subscriptions update
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/update-ai-subscriptions.yml'
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add AI subscriptions gift
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          original=p.read_text()
+          target='b2fffa2866310bdc58431f875e16dc3f48cb23d5a71f7b481231fd15eba6a2a5'
+          if hashlib.sha256(p.read_bytes()).hexdigest()==target:
+              raise SystemExit(0)
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='25b9130c28261c49440a3b3a5a81cbfb748a0d272c5a4ca7974096f180de2425', 'Source changed; review first'
+          entry='"37":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNzIwIiB2aWV3Qm94PSIwIDAgOTYwIDcyMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZTFlZGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYzZkNmY1Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImNhcmQiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2VhZjJmZiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI5NjAiIGhlaWdodD0iNzIwIiBmaWxsPSJ1cmwoI2JnKSIvPjxjaXJjbGUgY3g9Ijc4MCIgY3k9IjEzMCIgcj0iMjAwIiBmaWxsPSIjZWJkY2ZmIiBvcGFjaXR5PSIuNTUiLz48Y2lyY2xlIGN4PSIxMzAiIGN5PSI2NzAiIHI9IjIxMCIgZmlsbD0iI2I5ZThlMiIgb3BhY2l0eT0iLjUiLz48ZWxsaXBzZSBjeD0iNDgwIiBjeT0iNjAwIiByeD0iMjkwIiByeT0iNDUiIGZpbGw9IiM3MTg4YmMiIG9wYWNpdHk9Ii4xOCIvPjxyZWN0IHg9IjE3MCIgeT0iMjA1IiB3aWR0aD0iMzEwIiBoZWlnaHQ9IjMxMCIgcng9IjQ1IiBmaWxsPSIjNDhiOGE1IiB0cmFuc2Zvcm09InJvdGF0ZSgtMTQgMzI1IDM2MCkiLz48cmVjdCB4PSI0ODAiIHk9IjIwNSIgd2lkdGg9IjMxMCIgaGVpZ2h0PSIzMTAiIHJ4PSI0NSIgZmlsbD0iIzkyNzdkNSIgdHJhbnNmb3JtPSJyb3RhdGUoMTQgNjM1IDM2MCkiLz48cmVjdCB4PSIyODUiIHk9IjE0MCIgd2lkdGg9IjM5MCIgaGVpZ2h0PSI0MzAiIHJ4PSI0OCIgZmlsbD0idXJsKCNjYXJkKSIgc3Ryb2tlPSIjYjljOWU2IiBzdHJva2Utd2lkdGg9IjMiLz48cmVjdCB4PSIzMjAiIHk9IjE3NSIgd2lkdGg9IjMyMCIgaGVpZ2h0PSI0NCIgcng9IjE1IiBmaWxsPSIjZTJlYWZhIi8+PGNpcmNsZSBjeD0iMzQ0IiBjeT0iMTk3IiByPSI3IiBmaWxsPSIjNzJiNWVkIi8+PGNpcmNsZSBjeD0iMzY3IiBjeT0iMTk3IiByPSI3IiBmaWxsPSIjOGFjNmI0Ii8+PGNpcmNsZSBjeD0iMzkwIiBjeT0iMTk3IiByPSI3IiBmaWxsPSIjYjI5YWUwIi8+PHRleHQgeD0iNDgwIiB5PSI0MTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE1MCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzMxNTM5YyI+QUk8L3RleHQ+PHBhdGggZD0iTTYxNSAyNzJMNjI5IDMwOUw2NjYgMzIzTDYyOSAzMzdMNjE1IDM3NEw2MDEgMzM3TDU2NCAzMjNMNjAxIDMwOVoiIGZpbGw9IiM4YzZiZDEiLz48cmVjdCB4PSIzNjciIHk9IjQ2OCIgd2lkdGg9IjIyNiIgaGVpZ2h0PSIxNCIgcng9IjciIGZpbGw9IiNjY2Q5ZWQiLz48cmVjdCB4PSI0MDkiIHk9IjQ5OCIgd2lkdGg9IjE0MiIgaGVpZ2h0PSIxMSIgcng9IjUuNSIgZmlsbD0iI2RiZTRmMyIvPjwvc3ZnPg==",'
+          card="  {id: 37, title: '\u0412\u0441\u0435 \u043f\u043e\u0434\u043f\u0438\u0441\u043a\u0438 \u043d\u0430 \u0418\u0418', price: 200, category: '\u041f\u043e\u0434\u043f\u0438\u0441\u043a\u0438', description: ''},\n"
+          anchor="  {id: 25, title: '\u041f\u043e\u0434\u043f\u0438\u0441\u043a\u0430 \u043d\u0430 \u0421\u0415\u041a\u0422\u0423', price: 50, category: '\u041f\u043e\u0434\u043f\u0438\u0441\u043a\u0438', description: ''},\n"
+          assert original.count(anchor)==1
+          assert original.count('<script>const wishlistPhotos = {')==1
+          s=original.replace('<script>const wishlistPhotos = {','<script>const wishlistPhotos = {'+entry).replace(anchor,anchor+card)
+          assert s.replace(entry,'').replace(card,'')==original
+          assert hashlib.sha256(s.encode()).hexdigest()==target
+          p.write_text(s)
+          print('Verified page SHA256:',target)
+          PY
+          git diff --exit-code --quiet -- index.html && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Add AI subscriptions gift for $200'
+          git push origin HEAD:main
